@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Is Your Enemy?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a police-station pinboard. One printed poster (the only loud thing) beside a quiet interrogation card. */
+:root{
+  color-scheme: dark;
+  --wall:#1a212d;        /* ink-blue pinboard wall */
+  --wall-2:#232c3b;      /* card surface */
+  --line:#34405345;
+  --paper:#e9ecea;       /* cold newsprint */
+  --ink:#13151a;         /* poster black */
+  --text:#e4e8ee;
+  --muted:#9aa6b6;
+  --alarm:#d9432c;       /* stamp red, the single accent */
+  --frost:#8fd3e8;       /* freezer readout */
+  --display:"Alfa Slab One","Rockwell","Georgia",serif;
+  --type:"Special Elite","Courier New",monospace;
+  --body:"Archivo","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--wall);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.5;
+  background-image:radial-gradient(circle at 20% 0%,#263247 0,transparent 55%)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;gap:20px}
+.mast{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-family:var(--type);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0;text-wrap:balance}
+.board{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:800px){.board{grid-template-columns:minmax(0,1fr)}}
+
+/* Poster */
+.poster{margin:0;background:var(--paper);color:var(--ink);padding:14px 14px 16px;transform:rotate(-1.2deg);
+  box-shadow:0 18px 40px #0009,0 2px 0 #fff8 inset;position:relative;max-width:420px;width:100%;justify-self:center}
+.poster::before{content:"";position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;
+  background:var(--alarm);box-shadow:0 3px 5px #0008,inset -2px -3px 0 #0003}
+.band{font-family:var(--display);font-size:clamp(44px,13vw,64px);line-height:1;text-align:center;letter-spacing:.06em;
+  border-top:5px solid var(--ink);border-bottom:5px solid var(--ink);padding:8px 0 4px;margin-bottom:10px}
+.sub{font-family:var(--type);text-align:center;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+.mug{position:relative;aspect-ratio:4/3;border:3px solid var(--ink);background:#0a0c11;overflow:hidden}
+.mug img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.mug img.on{opacity:1}
+.stamp{position:absolute;left:5%;bottom:9%;font-family:var(--display);font-size:clamp(16px,5vw,24px);line-height:1;color:var(--alarm);border:4px solid var(--alarm);padding:6px 10px 3px;transform:rotate(-11deg);opacity:0;transition:opacity .6s ease}
+.stamp.end{background:#ffffffe0;font-size:clamp(20px,6.5vw,30px)}
+.stamp.on{opacity:1}
+.facts{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-family:var(--type);font-size:14px}
+.facts dt{text-transform:uppercase;letter-spacing:.08em;color:#555b66}
+.facts dd{margin:0;font-weight:700;min-height:1.5em}
+.skill{display:flex;gap:3px;align-items:center;height:1.5em}
+.skill i{flex:1;height:10px;border:1.5px solid var(--ink);background:transparent;transition:background .5s}
+.skill i.on{background:var(--alarm)}
+
+/* Card */
+.card{background:var(--wall-2);border:1px solid var(--line);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:16px;min-height:340px}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--type);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.temp{color:var(--frost);font-variant-numeric:tabular-nums}
+.temp.warm{color:var(--alarm)}
+h2{font-size:clamp(20px,3.4vw,26px);line-height:1.25;margin:0;font-weight:700;text-wrap:balance}
+h2:focus{outline:none}
+p{margin:0;max-width:62ch}
+.lead{color:var(--muted)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+button{font:700 16px var(--body);padding:12px 18px;border-radius:3px;border:2px solid var(--text);background:transparent;color:var(--text);cursor:pointer;flex:1 1 140px}
+button.primary{background:var(--text);color:var(--wall)}
+button:hover{background:var(--frost);border-color:var(--frost);color:var(--wall)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--frost);outline-offset:3px}
+.chip{align-self:flex-start;font-family:var(--type);font-size:13px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border:1.5px solid currentColor;border-radius:2px}
+.chip.yes{color:var(--alarm)} .chip.no{color:var(--frost)}
+.block{border-left:3px solid var(--line);padding-left:12px;display:flex;flex-direction:column;gap:2px}
+.block b{font-family:var(--type);font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.block.drop{border-color:var(--alarm)}
+.recap{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;font-size:15px}
+.recap li{padding-left:2px}
+.recap p{margin-top:4px}
+.rowhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.score{font-family:var(--display);font-size:32px;line-height:1.1}
+.note{font-size:14px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);max-width:70ch}
+a{color:var(--frost)}
+@media (prefers-reduced-motion:reduce){.mug img,.stamp,.skill i{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow">For anyone running connected devices in the field</p>
+    <h1>Who is your enemy?</h1>
+  </header>
+
+  <div class="board">
+    <figure class="poster" aria-label="Wanted poster">
+      <div class="band">WANTED</div>
+      <p class="sub">for tampering with connected devices</p>
+
+      <div class="mug" id="mug" role="img" aria-label="Portrait of the suspect"><img src="s0.jpg" alt="" data-k="0"><img src="s1.jpg" alt="" data-k="1"><img src="s2.jpg" alt="" data-k="2"><img src="s3.jpg" alt="" data-k="3"><img src="s4.jpg" alt="" data-k="4"><img src="s5.jpg" alt="" data-k="5"><img src="s6.jpg" alt="" data-k="6"><img src="s7.jpg" alt="" data-k="7"><img src="s8.jpg" alt="" data-k="8"><img src="s9.jpg" alt="" data-k="9"><span class="stamp top" id="stTop">TOP SECRET</span></div>
+
+      <dl class="facts">
+        <dt>Alias</dt><dd id="fAlias"></dd>
+        <dt>Profile</dt><dd id="fProfile"></dd>
+        <dt>Reward</dt><dd id="fReward"></dd>
+        <dt>Skill needed</dt><dd><div class="skill" id="fSkill" role="img"></div></dd>
+      </dl>
+    </figure>
+
+    <section class="card" id="card" aria-live="polite"></section>
+  </div>
+
+  <footer>
+    The nine questions follow a refrigeration vendor's security notice of 14 October 2026, with the French distributor's supplement:
+    <a href="https://dixell.fr/wp-content/uploads/2026/10/Recommandations-pour-une-utilisation-securisee-des-superviseurs-XWEB-v1.0.pdf">read the notice (PDF, French)</a>.
+    Nobody has been publicly identified as responsible for the supermarket incidents. The poster shows how much skill the open doors require. It makes no claim about who walked through them.
+  </footer>
+</div>
+
+<script>
+const STAGES=[
+  {alias:"COLD FRONT",profile:"State cyber unit",reward:"€10,000,000"},
+  {alias:"COLD FRONT",profile:"Elite intrusion crew",reward:"€5,000,000"},
+  {alias:"Cold Front",profile:"Organised cybercrime",reward:"€1,000,000"},
+  {alias:"Coldfront",profile:"Hired specialist",reward:"€250,000"},
+  {alias:"coldfront",profile:"Freelance intruder",reward:"€50,000"},
+  {alias:"coldfront_99",profile:"Annoyed ex-technician",reward:"€5,000"},
+  {alias:"c0ldfr0nt_99",profile:"Hobbyist with a search engine",reward:"€500"},
+  {alias:"c0ldfr0nt_99",profile:"Someone who read the manual",reward:"€50"},
+  {alias:"xX_FrostLord_Xx",profile:"Script kiddie",reward:"€5"},
+  {alias:"xX_FrostLord_Xx",profile:"Teenager on a school night",reward:"A lollipop"}
+];
+const QUESTIONS=[
+  {q:"Would you make a device in the field reachable from the public internet, with port forwarding, a DMZ or its own public IP address?",
+   says:"Take the device off the public internet. No port forwarding, no DMZ, no direct public IP. If your public address shows a login page in a browser, you are exposed.",
+   drop:"A way into your network. The login page is one browser tab away."},
+  {q:"Would you keep running a device generation that the vendor has withdrawn from sale and no longer supports?",
+   says:"The older supervisor generation has reached end of support and gets no more security updates. Migrating to the supported model is strongly recommended.",
+   drop:"A fresh vulnerability. Every old one stays open for good."},
+  {q:"Would you skip software updates because the device works fine as it is?",
+   says:"Bring the device to the latest software version for its model.",
+   drop:"Research of their own. Flaws that were fixed long ago still work on you."},
+  {q:"Would you leave the factory account in place, user name Admin, password Admin?",
+   says:"Both device generations ship with a preinstalled Admin account. Change the passwords of all users.",
+   drop:"Password cracking. The password is printed in the manual."},
+  {q:"Would you share one login among everyone and build the password from the site or installer name?",
+   says:"Personal accounts, no shared ones. At least 8 characters, 12 recommended, never derived from the site, store or installer name. Admin rights for one or two people. Change passwords after a contractor has worked with admin rights.",
+   drop:"Patience. A handful of guesses will do."},
+  {q:"Would you put the device on the same network as the office PCs, the payment systems and the guest Wi-Fi?",
+   says:"Give it its own VLAN, separated from office, checkout and guest networks. Allow only the outbound traffic it needs: e-mail, DNS, time and the update server.",
+   drop:"Any skill at moving through a network. There is nothing to move through."},
+  {q:"Would you let the service company connect without a VPN, or leave a remote desktop tool running on an always-on PC on site?",
+   says:"Remote access only through an encrypted VPN tunnel. No remote support software on permanently running PCs at the site.",
+   drop:"An attack on you at all. One service firm's access opens every site it maintains."},
+  {q:"Would you go years without checking who has an account, and keep no backup of the configuration?",
+   says:"Review the user list at least once a year and delete accounts nobody recognises. Back up regularly and after major changes, and keep a copy off site.",
+   drop:"Stealth. An extra account goes unnoticed, and you cannot roll back."},
+  {q:"Would you never test whether the device's alarm still reaches a person?",
+   says:"Check alarm categories, e-mail and SMS recipients and relays, then trigger a test alarm. Verify setpoints, alarm thresholds and defrost parameters. If in doubt, measure product temperatures in the cabinets directly.",
+   drop:"Speed. The device misbehaves all night and nobody is told."}
+];
+const N=QUESTIONS.length;
+let state={phase:"intro",i:0,answers:[]};
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+
+function stage(){return state.phase==="intro"?0:state.answers.length}
+function yesCount(){return state.answers.filter(Boolean).length}
+function freezer(){return Math.round(-18+yesCount()*48/N)}
+function fmtTemp(t){return (t<0?"−":"+")+Math.abs(t)+" °C"}
+
+function paintPoster(){
+  const s=stage();
+  document.querySelectorAll("#mug img").forEach(el=>el.classList.toggle("on",Number(el.dataset.k)<=s));
+  $("stTop").classList.toggle("on",s<=2);
+  const d=STAGES[s];
+  $("fAlias").textContent=d.alias; $("fProfile").textContent=d.profile; $("fReward").textContent=d.reward;
+  const left=N-s; let bars="";
+  for(let k=0;k<N;k++) bars+='<i class="'+(k<left?"on":"")+'"></i>';
+  $("fSkill").innerHTML=bars; $("fSkill").setAttribute("aria-label",left+" of "+N);
+  $("mug").setAttribute("aria-label","Portrait of the suspect: "+d.profile);
+}
+
+function esc(t){return t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function metaRow(label){
+  return '<div class="meta"><span>'+label+'</span><span class="temp">Yes so far: '+yesCount()+' of '+N+'</span></div>';
+}
+function paintCard(focus){
+  const c=$("card"); let h="";
+  if(state.phase==="intro"){
+    h='<div class="meta"><span>Briefing</span><span class="temp">Example: refrigeration, autumn 2026</span></div>'+
+      '<h2 tabindex="-1">Overnight, freezers in hundreds of European supermarkets switched to defrost.</h2>'+
+      '<p>The headlines went looking for a state behind it. The poster shows that suspect.</p>'+
+      '<p class="lead">Freezers are one example. You run connected devices somewhere out there: controllers, sensors, gateways, cameras. Answer nine questions about how you set them up, and watch the poster. It shows who your enemy has to be.</p>'+
+      '<div class="btns"><button class="primary" id="go">Start the questions</button></div>';
+  }else if(state.phase==="ask"){
+    h=metaRow("Question "+(state.i+1)+" of "+N)+
+      '<h2 tabindex="-1">'+esc(QUESTIONS[state.i].q)+'</h2>'+
+      '<div class="btns"><button id="yes">Yes, I would</button><button id="no">No, never</button></div>';
+  }else if(state.phase==="tell"){
+    const q=QUESTIONS[state.i], yes=state.answers[state.i];
+    h=metaRow("Question "+(state.i+1)+" of "+N)+
+      '<span class="chip '+(yes?"yes":"no")+'">You said '+(yes?"yes":"no")+'</span>'+
+      '<h2 tabindex="-1">'+(yes?"Your freezer just got warmer.":"Good. The notice had to spell it out anyway.")+'</h2>'+
+      '<div class="block"><b>The security notice says</b><p>'+esc(q.says)+'</p></div>'+
+      '<div class="block drop"><b>Where this was ignored, the attacker no longer needs</b><p>'+esc(q.drop)+'</p></div>'+
+      '<div class="btns"><button class="primary" id="next">'+(state.i+1<N?"Next question":"See the suspect")+'</button></div>';
+  }else{
+    const y=yesCount(), t=freezer();
+    const TOPICS=["Internet exposure","End of support","Updates","Factory password","Shared logins","Flat network","Remote access","Accounts and backups","Alarm test"];
+    let rows="";
+    QUESTIONS.forEach((q,k)=>{const yes=state.answers[k];
+      rows+='<li><div class="rowhead"><strong>'+TOPICS[k]+'</strong><span class="chip '+(yes?"yes":"no")+'">You: '+(yes?"yes":"no")+'</span></div>'+
+        '<p>'+esc(q.says)+'</p><p class="lead">Without it, an attacker no longer needs: '+esc(q.drop.charAt(0).toLowerCase()+q.drop.slice(1))+'</p></li>'});
+    h=metaRow("Summary")+
+      '<h2 tabindex="-1">Your nine answers, and what the refrigeration vendor told its customers</h2>'+
+      '<p>You said yes to '+y+' of '+N+'. The poster shows the enemy that every setup with all nine open doors is exposed to.</p>'+
+      '<ol class="recap">'+rows+'</ol>'+
+      '<p class="note">The recommendations come from a single vendor notice for refrigeration supervisors. They apply to any connected device. Each point removes one step an attacker would otherwise have to manage alone, which is what the poster tracked.</p>'+
+      '<div class="btns"><button id="again">Play again</button></div>';
+  }
+  c.innerHTML=h;
+  const on=(id,fn)=>{const b=$(id); if(b) b.addEventListener("click",fn)};
+  on("go",()=>{state={phase:"ask",i:0,answers:[]};paint(true)});
+  on("yes",()=>answer(true)); on("no",()=>answer(false));
+  on("next",()=>{ if(state.i+1<N){state.i++;state.phase="ask"} else state.phase="end"; paint(true)});
+  on("again",()=>{state={phase:"intro",i:0,answers:[]};paint(true)});
+  if(focus){const hd=c.querySelector("h2"); if(hd) hd.focus({preventScroll:true})}
+}
+function answer(yes){state.answers[state.i]=yes; if(state.i+1<N){state.i++;state.phase="ask"} else state.phase="end"; paint(true)}
+function paint(focus){paintPoster();paintCard(focus)}
+
+function start(saved){
+  if(saved && saved.phase && Array.isArray(saved.answers)) state=saved;
+  paint(false);
+}
+window.claude?.hot?.snapshot?.(()=>state);
+if(window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
